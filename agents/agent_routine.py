@@ -7,8 +7,11 @@ class RoutineAgent:
     name = "Routine Agent (LSTM)"
     THRESHOLD = 0.01343
 
-    def __init__(self, model_path):
-        self.model = keras.models.load_model(model_path)
+    @classmethod
+    def load(cls, model_path):
+        agent = cls()
+        agent.model = keras.models.load_model(model_path)
+        return agent
 
     def report(self, day):
         day = np.asarray(day, dtype='float32').reshape(1, 24, 4)
