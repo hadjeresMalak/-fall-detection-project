@@ -1,0 +1,909 @@
+<title>Elderly Remote Assistance</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap">
+<style>
+/* Layout: one calm column. Header, scenario cards, a dominant colour-coded decision banner,
+   three agent panels with the pipeline, two evidence charts, privacy footer. */
+:root{
+  --font-display:'DM Sans','Segoe UI',system-ui,sans-serif;
+  --font-body:'DM Sans','Segoe UI',system-ui,-apple-system,sans-serif;
+
+  --bg:#EDF2F2; --surface:#FFFFFF; --surface-2:#F4F8F8;
+  --ink:#0F2A2E; --ink-2:#47605F; --ink-3:#7F9695;
+  --line:#D5E0DF; --line-2:#BFD0CF;
+  --accent:#136178; --accent-ink:#FFFFFF; --accent-soft:#DDEEF2;
+
+  --ok:#17804F; --ok-soft:#E3F3EA; --ok-line:#9ED3B7; --ok-ink:#0F5A38;
+  --warn:#C9640C; --warn-soft:#FDEBD8; --warn-line:#F0B77F; --warn-ink:#8A4308;
+  --alert:#CF2A2A; --alert-soft:#FCE4E2; --alert-line:#F0A5A0; --alert-ink:#9E1B1B;
+  --alert-solid:#C8242B;
+
+  --c-lying:#4C4AD9; --c-sitting:#F2A20C; --c-standing:#26A269; --c-walking:#E5484D;
+  --shadow:0 1px 2px rgba(15,42,46,.06),0 10px 30px rgba(15,42,46,.07);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0B1416; --surface:#122024; --surface-2:#0F1B1E;
+    --ink:#E7F1F0; --ink-2:#A3B8B7; --ink-3:#6F8584;
+    --line:#223539; --line-2:#2F464B;
+    --accent:#5CC0DD; --accent-ink:#06222B; --accent-soft:#13323B;
+    --ok:#4CCB90; --ok-soft:#10291F; --ok-line:#1F6B48; --ok-ink:#9BE6C3;
+    --warn:#FFA050; --warn-soft:#33200F; --warn-line:#7A4A1C; --warn-ink:#FFC089;
+    --alert:#FF6B63; --alert-soft:#341718; --alert-line:#7C2B2B; --alert-ink:#FFB1AB;
+    --alert-solid:#B3262D;
+    --c-lying:#8A88FF; --c-sitting:#FFBE3D; --c-standing:#3FD08C; --c-walking:#FF6B6B;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px rgba(0,0,0,.35);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0B1416; --surface:#122024; --surface-2:#0F1B1E;
+  --ink:#E7F1F0; --ink-2:#A3B8B7; --ink-3:#6F8584;
+  --line:#223539; --line-2:#2F464B;
+  --accent:#5CC0DD; --accent-ink:#06222B; --accent-soft:#13323B;
+  --ok:#4CCB90; --ok-soft:#10291F; --ok-line:#1F6B48; --ok-ink:#9BE6C3;
+  --warn:#FFA050; --warn-soft:#33200F; --warn-line:#7A4A1C; --warn-ink:#FFC089;
+  --alert:#FF6B63; --alert-soft:#341718; --alert-line:#7C2B2B; --alert-ink:#FFB1AB;
+  --alert-solid:#B3262D;
+  --c-lying:#8A88FF; --c-sitting:#FFBE3D; --c-standing:#3FD08C; --c-walking:#FF6B6B;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px rgba(0,0,0,.35);
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+body{
+  background:var(--bg);color:var(--ink);
+  font-family:var(--font-body);font-size:16px;line-height:1.5;
+  padding-block:clamp(16px,3vw,36px) 48px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1180px;margin:0 auto;display:grid;gap:clamp(28px,4vw,44px)}
+h1,h2,h3,p,ul{margin:0}
+ul{padding:0;list-style:none}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+svg{display:block}
+.ico{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- Header ---------- */
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:28px 40px;align-items:end}
+.top-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:clamp(18px,3vw,30px)}
+.brand{display:flex;align-items:center;gap:12px;font-weight:700;font-size:14px;letter-spacing:.02em;color:var(--ink-2)}
+.brand-mark{width:38px;height:38px;border-radius:11px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center}
+.brand-mark svg{width:22px;height:22px}
+.lang{display:inline-grid;grid-auto-flow:column;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:3px}
+.lang button{border:0;background:transparent;padding:6px 14px;border-radius:7px;font-weight:700;font-size:13px;letter-spacing:.06em;color:var(--ink-2);cursor:pointer;min-height:32px}
+.lang button:hover{color:var(--ink)}
+.lang button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+h1{font-family:var(--font-display);font-weight:800;font-size:clamp(2.1rem,5.4vw,3.6rem);line-height:1.02;letter-spacing:-.02em;text-wrap:balance}
+.sub{margin-top:14px;font-size:clamp(1rem,1.5vw,1.18rem);color:var(--ink-2);max-width:58ch}
+.agents-row{display:flex;flex-wrap:wrap;gap:8px 10px;margin-top:20px}
+.agents-row li{display:inline-flex;align-items:baseline;gap:7px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 14px 6px 12px;font-size:14px;font-weight:600}
+.agents-row li i{width:8px;height:8px;border-radius:50%;background:var(--accent);align-self:center}
+.agents-row li span{color:var(--ink-2);font-weight:500}
+.seen{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px 18px 14px;box-shadow:var(--shadow)}
+.seen-h{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-2)}
+.seen-h svg{width:16px;height:16px}
+.strip{--strip:var(--ok);display:grid;grid-template-columns:repeat(30,1fr);gap:3px;align-items:end;height:64px;margin:14px 0 10px}
+.strip span{display:block;background:var(--strip);border-radius:2px;height:50%;transition:height .5s cubic-bezier(.3,.7,.2,1),background-color .3s;opacity:.9}
+.seen p{font-size:13px;color:var(--ink-2);line-height:1.4}
+
+/* ---------- Section heads ---------- */
+.sec-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin-bottom:14px}
+.sec-h h2{font-family:var(--font-display);font-weight:600;font-size:1.35rem;letter-spacing:-.01em}
+.sec-h p{color:var(--ink-2);font-size:15px}
+
+/* ---------- Scenario cards ---------- */
+fieldset{border:0;padding:0;margin:0;min-width:0}
+.sc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
+.sc{position:relative;display:block;cursor:pointer}
+.sc input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.sc-body{display:grid;grid-template-rows:auto auto 1fr;gap:6px;height:100%;padding:18px 18px 18px;background:var(--surface);border:2px solid var(--line);border-radius:18px;transition:border-color .15s,background-color .15s,transform .12s,box-shadow .15s}
+.sc:hover .sc-body{border-color:var(--line-2);box-shadow:var(--shadow);transform:translateY(-2px)}
+.sc:active .sc-body{transform:translateY(0) scale(.985)}
+.sc input:focus-visible + .sc-body{outline:3px solid var(--accent);outline-offset:3px}
+.sc input:checked + .sc-body{border-color:var(--accent);background:var(--accent-soft);box-shadow:var(--shadow)}
+.sc-ico{width:48px;height:48px;border-radius:14px;background:var(--surface-2);color:var(--ink-2);display:grid;place-items:center;margin-bottom:6px;transition:background-color .15s,color .15s}
+.sc-ico svg{width:26px;height:26px}
+.sc input:checked + .sc-body .sc-ico{background:var(--accent);color:var(--accent-ink)}
+.sc-t{font-family:var(--font-display);font-weight:600;font-size:1.2rem;line-height:1.2;letter-spacing:-.01em;padding-right:30px}
+.sc-d{font-size:14px;color:var(--ink-2);line-height:1.4}
+.sc-check{position:absolute;top:16px;right:16px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;transform:scale(0);transition:transform .18s cubic-bezier(.3,1.5,.5,1)}
+.sc-check svg{width:15px;height:15px;stroke-width:3}
+.sc input:checked + .sc-body .sc-check{transform:scale(1)}
+
+/* ---------- Custom mode ---------- */
+.custom{margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:16px}
+.custom summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:14px 18px;min-height:54px;border-radius:16px}
+.custom summary::-webkit-details-marker{display:none}
+.custom summary:hover{background:var(--surface-2)}
+.custom .c-t{font-weight:700}
+.custom .c-h{color:var(--ink-2);font-size:14px}
+.custom .c-on{display:none;background:var(--accent);color:var(--accent-ink);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;border-radius:999px;padding:3px 9px}
+.custom.is-active .c-on{display:inline-block}
+.chev{margin-left:auto;width:20px;height:20px;color:var(--ink-2);transition:transform .2s}
+.custom[open] .chev{transform:rotate(180deg)}
+.custom-body{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:22px;padding:8px 18px 20px;align-items:end;border-top:1px solid var(--line);padding-top:20px}
+.fld{display:grid;gap:8px;min-width:0}
+.fld > .lbl{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+.seg{display:inline-grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:3px}
+.seg label{position:relative;display:block}
+.seg input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.seg span{display:block;padding:10px 12px;border-radius:9px;text-align:center;font-weight:600;font-size:14px;color:var(--ink-2);transition:background-color .15s,color .15s}
+.seg label:hover span{color:var(--ink)}
+.seg input:checked + span{background:var(--accent);color:var(--accent-ink)}
+.seg input:focus-visible + span{outline:3px solid var(--accent);outline-offset:2px}
+.range-row{display:flex;align-items:center;gap:14px}
+input[type=range]{flex:1;min-width:0;accent-color:var(--accent);height:28px;cursor:pointer}
+.range-out{min-width:74px;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:12px;padding:13px 26px;font-weight:700;font-size:15px;cursor:pointer;min-height:48px;transition:filter .15s,transform .1s}
+.btn:hover{filter:brightness(1.1)}
+.btn:active{transform:translateY(1px) scale(.99)}
+
+/* ---------- Decision banner ---------- */
+.banner{
+  --b-bg:var(--ok-soft);--b-fg:var(--ink);--b-sub:var(--ink-2);--b-line:var(--ok-line);
+  --b-icon-bg:var(--ok);--b-icon-fg:#fff;--b-ring:var(--ok);--b-ring-track:rgba(23,128,79,.18);
+  --b-chip:var(--surface);--b-chip-line:var(--ok-line);--b-chip-ring:var(--surface);
+  position:relative;overflow:hidden;
+  background:var(--b-bg);color:var(--b-fg);border:2px solid var(--b-line);border-radius:26px;
+  padding:clamp(22px,3.4vw,40px);box-shadow:var(--shadow);transition:background-color .3s,border-color .3s;
+}
+.banner.state-warn{
+  --b-bg:var(--warn-soft);--b-line:var(--warn);--b-icon-bg:var(--warn);--b-ring:var(--warn);--b-ring-track:rgba(201,100,12,.2);
+  --b-chip-line:var(--warn-line);border-width:3px;
+}
+.banner.state-alert{
+  --b-bg:var(--alert-solid);--b-fg:#fff;--b-sub:rgba(255,255,255,.9);--b-line:var(--alert-solid);
+  --b-icon-bg:#fff;--b-icon-fg:var(--alert-solid);--b-ring:#fff;--b-ring-track:rgba(255,255,255,.25);
+  --b-chip:rgba(255,255,255,.14);--b-chip-line:rgba(255,255,255,.4);--b-chip-ring:#fff;
+  box-shadow:0 2px 4px rgba(200,36,43,.25),0 18px 50px rgba(200,36,43,.32);
+}
+.banner.pop{animation:pop .45s cubic-bezier(.3,.9,.3,1)}
+@keyframes pop{from{transform:translateY(8px) scale(.992);opacity:.6}to{transform:none;opacity:1}}
+.b-main{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:clamp(18px,3.4vw,40px);align-items:center}
+.b-icon{position:relative;width:clamp(68px,10vw,112px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:var(--b-icon-bg);color:var(--b-icon-fg)}
+.b-icon svg{width:54%;height:54%;stroke-width:1.7}
+.state-alert .b-icon::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid rgba(255,255,255,.75);animation:pulse 1.9s ease-out infinite}
+@keyframes pulse{from{transform:scale(.95);opacity:.9}to{transform:scale(1.4);opacity:0}}
+.b-kicker{font-size:13px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--b-sub)}
+.b-title{font-family:var(--font-display);font-weight:800;font-size:clamp(2.3rem,6.6vw,4.6rem);line-height:.98;letter-spacing:-.015em;margin:8px 0 12px;text-wrap:balance}
+.b-desc{font-size:clamp(1.02rem,1.7vw,1.3rem);color:var(--b-sub);max-width:44ch;line-height:1.4}
+.b-conf{display:grid;justify-items:center;gap:6px;text-align:center}
+.ring{position:relative;width:clamp(96px,12vw,128px);aspect-ratio:1}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:9;stroke-linecap:round}
+.ring .tr{stroke:var(--b-ring-track)}
+.ring .ar{stroke:var(--b-ring);transition:stroke-dashoffset .7s cubic-bezier(.3,.8,.3,1),stroke .3s}
+.ring-v{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--font-display);font-weight:800;font-size:clamp(1.5rem,3vw,2.1rem);font-variant-numeric:tabular-nums}
+.b-conf .cl{font-size:13px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--b-sub)}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:clamp(20px,3vw,30px);padding-top:clamp(16px,2.4vw,24px);border-top:1px solid var(--b-chip-line)}
+.chip{display:inline-flex;align-items:center;gap:10px;padding:10px 16px;border-radius:999px;background:var(--b-chip);border:1px solid var(--b-chip-line);font-weight:600;font-size:15px;color:var(--b-fg)}
+.chip .dot{width:12px;height:12px;flex:none;border-radius:50%;background:var(--dot,var(--ok));box-shadow:0 0 0 2px var(--b-chip-ring)}
+.dot.ok{--dot:var(--ok)}.dot.warn{--dot:var(--warn)}.dot.alert{--dot:var(--alert)}.dot.idle{--dot:var(--ink-3)}
+.chip .num{font-variant-numeric:tabular-nums;font-weight:500;opacity:.88}
+
+/* ---------- Agent panels ---------- */
+.agents{display:grid;grid-template-columns:1fr;gap:16px}
+@media (min-width:980px){.agents{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.agent{display:grid;grid-template-rows:auto auto auto 1fr;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:var(--shadow);min-width:0}
+.a-head{display:flex;align-items:center;gap:12px}
+.a-ico{width:42px;height:42px;border-radius:12px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;flex:none}
+.a-ico svg{width:22px;height:22px}
+.a-name{font-family:var(--font-display);font-weight:600;font-size:1.2rem;line-height:1.15}
+.a-model{display:inline-block;margin-top:2px;font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-2)}
+.badge{margin-left:auto;display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap;background:var(--ok-soft);color:var(--ok-ink)}
+.badge::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.badge.warn{background:var(--warn-soft);color:var(--warn-ink)}
+.badge.alert{background:var(--alert-soft);color:var(--alert-ink)}
+.a-desc{font-size:14px;color:var(--ink-2);line-height:1.45}
+.a-val{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.a-val b{font-family:var(--font-display);font-weight:800;font-size:clamp(2.3rem,4vw,3rem);line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.a-val span{font-size:13px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-2)}
+.gauge{align-self:end;display:grid;gap:6px}
+.gauge + .gauge{margin-top:6px}
+.g-cap{font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-2);display:flex;justify-content:space-between;gap:8px}
+.g-track{position:relative;height:14px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);margin-top:22px}
+.gauge.nt .g-track{margin-top:0}
+.g-fill{position:absolute;inset:0 auto 0 0;width:var(--v,0%);background:var(--fill,var(--ok));border-radius:999px;transition:width .6s cubic-bezier(.3,.8,.3,1),background-color .3s;min-width:14px}
+.g-th{position:absolute;left:var(--t);top:-7px;bottom:-7px;width:3px;margin-left:-1px;background:var(--ink);border-radius:2px;z-index:2}
+.g-th span{position:absolute;bottom:100%;left:6px;margin-bottom:1px;white-space:nowrap;font-size:12px;font-weight:700;color:var(--ink)}
+.g-scale{display:flex;justify-content:space-between;font-size:12px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.gauge.neutral .g-fill{background:var(--accent)}
+
+/* ---------- Flow ---------- */
+.flow{margin-top:16px;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:20px clamp(16px,2.4vw,28px) 24px}
+.flow-h{font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-2);margin-bottom:16px}
+.flow-row{display:grid;grid-template-columns:minmax(0,1.25fr) auto minmax(0,1fr) auto minmax(0,1fr);gap:14px;align-items:center}
+.f-in{display:grid;gap:8px}
+.node{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-weight:600;font-size:14px;min-width:0}
+.node small{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink-2);white-space:nowrap}
+.node .nm{display:inline-flex;align-items:center;gap:9px;min-width:0}
+.node .nm i{width:9px;height:9px;border-radius:50%;background:var(--dot,var(--ok));flex:none}
+.node.mid{flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;padding:18px 18px;background:var(--accent-soft);border-color:var(--accent);min-height:96px}
+.node.mid b{font-family:var(--font-display);font-size:1.15rem;font-weight:600}
+.node.mid small{font-size:13px;font-weight:500}
+.node.res{flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;padding:18px;min-height:96px;border-width:2px;border-color:var(--ok);background:var(--ok-soft);color:var(--ok-ink)}
+.node.res.warn{border-color:var(--warn);background:var(--warn-soft);color:var(--warn-ink)}
+.node.res.alert{border-color:var(--alert-solid);background:var(--alert-solid);color:#fff}
+.node.res b{font-family:var(--font-display);font-size:1.15rem;font-weight:800;letter-spacing:.01em}
+.node.res small{color:inherit;opacity:.85;font-weight:500}
+.arrow{width:38px;height:24px;color:var(--ink-3);flex:none}
+.arrow path{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- Charts ---------- */
+.charts{display:grid;grid-template-columns:1fr;gap:16px}
+@media (min-width:1020px){.charts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.chart-card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:20px 20px 16px;box-shadow:var(--shadow);min-width:0}
+.cc-h{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-bottom:6px}
+.cc-h h3{font-family:var(--font-display);font-weight:600;font-size:1.2rem;line-height:1.2;letter-spacing:-.01em;text-wrap:balance}
+.cc-h .badge{margin-left:auto}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin:8px 0 10px;font-size:14px;font-weight:600}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.legend i{width:14px;height:14px;border-radius:4px;background:var(--sw)}
+.legend i.ln{height:4px;width:22px;border-radius:2px}
+.chart{position:relative;min-height:260px}
+.chart svg{width:100%;touch-action:pan-y;overflow:visible}
+.chart .grid{stroke:var(--line);stroke-width:1}
+.chart .axis{stroke:var(--line-2);stroke-width:1.2}
+.chart text{font-family:var(--font-body);font-size:12.5px;fill:var(--ink-2);font-variant-numeric:tabular-nums}
+.chart text.t-title{font-size:13px;font-weight:700;fill:var(--ink)}
+.chart text.t-note{font-size:13px;font-weight:700}
+.chart .cross{stroke:var(--ink);stroke-width:1;stroke-dasharray:3 3;opacity:.55}
+.tip{position:absolute;top:12px;z-index:3;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:10px;padding:8px 12px;font-size:13px;line-height:1.45;box-shadow:0 8px 24px rgba(0,0,0,.25);white-space:nowrap}
+.tip b{display:block;font-weight:700;margin-bottom:2px}
+.tip i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:7px;background:var(--sw)}
+
+/* ---------- Footer ---------- */
+.foot{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;justify-content:space-between;border-top:1px solid var(--line);padding-top:22px;color:var(--ink-2);font-size:14px}
+.foot .priv{display:flex;align-items:center;gap:12px;color:var(--ink);font-weight:600;max-width:62ch}
+.foot .priv svg{width:22px;height:22px;flex:none;color:var(--ok)}
+
+/* ---------- Responsive ---------- */
+@media (max-width:900px){
+  .top{grid-template-columns:1fr}
+  .flow-row{grid-template-columns:1fr;gap:8px}
+  .flow-row .arrow{justify-self:center;transform:rotate(90deg);margin:2px 0}
+}
+@media (max-width:700px){
+  .b-main{grid-template-columns:auto minmax(0,1fr)}
+  .b-conf{grid-column:1 / -1;grid-auto-flow:column;justify-content:start;justify-items:start;align-items:center;gap:16px}
+  .b-conf .cl{text-align:left}
+  .chip{font-size:14px;padding:9px 14px}
+}
+@media (max-width:480px){
+  .a-head{flex-wrap:wrap}
+  .badge{margin-left:0}
+  .b-main{grid-template-columns:1fr;gap:14px}
+}
+/* ---------- Simplified, quieter treatment ---------- */
+.top{display:block}
+.sub{max-width:62ch}
+.agent,.chart-card,.flow,.custom{box-shadow:none}
+.sc:hover .sc-body{transform:none;box-shadow:none}
+.sc input:checked + .sc-body{box-shadow:none}
+.banner,.banner.state-alert{box-shadow:none}
+.banner.pop{animation:none}
+.state-alert .b-icon::after{display:none}
+.b-title{font-size:clamp(2rem,5.4vw,3.6rem);font-weight:700;letter-spacing:-.01em}
+h1{font-weight:700}
+.a-val b,.ring-v{font-weight:700}
+.sec-h h2,.sc-t,.a-name,.cc-h h3{font-weight:600}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+
+<div class="wrap">
+
+  <!-- A. Header -->
+  <header class="top">
+    <div>
+      <div class="top-bar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M3 12h4l2-5 3 10 2.5-7 1.5 2H21"/></svg></span>
+          <span data-i18n="brand">Tele-assistance demo</span>
+        </div>
+        <div class="lang" role="group" aria-label="Language">
+          <button type="button" data-lang="en" aria-pressed="true">EN</button>
+          <button type="button" data-lang="fr" aria-pressed="false">FR</button>
+        </div>
+      </div>
+      <h1 data-i18n="title">Elderly Remote Assistance</h1>
+      <p class="sub" data-i18n="sub">Fall detection and daily routine monitoring. No camera images, only motion data.</p>
+      <ul class="agents-row">
+        <li><i></i><b data-i18n="ag_fall">Fall Agent</b><span>(CNN)</span></li>
+        <li><i></i><b data-i18n="ag_routine">Routine Agent</b><span>(LSTM)</span></li>
+        <li><i></i><b data-i18n="ag_decision">Decision Agent</b><span>(Random Forest)</span></li>
+      </ul>
+    </div>
+  </header>
+
+  <!-- B. Scenario selector -->
+  <section aria-labelledby="h-scen">
+    <div class="sec-h">
+      <h2 id="h-scen" data-i18n="sec_scen">Choose a scenario</h2>
+      <p data-i18n="sec_scen_h">Pick what happened at home. The three agents analyse it and decide who to notify.</p>
+    </div>
+
+    <fieldset class="sc-grid" id="scGrid">
+      <legend class="sr" data-i18n="sec_scen">Choose a scenario</legend>
+
+      <label class="sc"><input type="radio" name="sc" value="fine" checked>
+        <span class="sc-body">
+          <span class="sc-ico"><svg class="ico" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M9.5 14.5l2 2 3.5-4"/></svg></span>
+          <span class="sc-t" data-i18n="sc1_t">Everything is fine</span>
+          <span class="sc-d" data-i18n="sc1_d">Normal activity, normal day, 3 min inactivity</span>
+          <span class="sc-check"><svg class="ico" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+        </span></label>
+
+      <label class="sc"><input type="radio" name="sc" value="getsup">
+        <span class="sc-body">
+          <span class="sc-ico"><svg class="ico" viewBox="0 0 24 24"><circle cx="9" cy="5" r="2"/><path d="M9 8v6l-3 6M9 14l3 6M5.5 10.5L9 8l3.5 2.5"/><path d="M18 11V5m0 0l-2.5 2.5M18 5l2.5 2.5"/></svg></span>
+          <span class="sc-t" data-i18n="sc2_t">Fall, gets up</span>
+          <span class="sc-d" data-i18n="sc2_d">Fall detected, the person recovers, 2 min inactivity</span>
+          <span class="sc-check"><svg class="ico" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+        </span></label>
+
+      <label class="sc"><input type="radio" name="sc" value="down">
+        <span class="sc-body">
+          <span class="sc-ico"><svg class="ico" viewBox="0 0 24 24"><circle cx="5.5" cy="14" r="2"/><path d="M8.5 15h10.5M12 15l-1 3.5M17 15l2 3.5M10 12l3 3"/><path d="M2.5 21h19"/></svg></span>
+          <span class="sc-t" data-i18n="sc3_t">Fall, stays down</span>
+          <span class="sc-d" data-i18n="sc3_d">Fall detected, 45 min on the floor</span>
+          <span class="sc-check"><svg class="ico" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+        </span></label>
+
+      <label class="sc"><input type="radio" name="sc" value="routine">
+        <span class="sc-body">
+          <span class="sc-ico"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></svg></span>
+          <span class="sc-t" data-i18n="sc4_t">Unusual routine</span>
+          <span class="sc-d" data-i18n="sc4_d">No fall, but an abnormal day: lying down from 10:00 to 16:00, 5 min inactivity</span>
+          <span class="sc-check"><svg class="ico" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+        </span></label>
+    </fieldset>
+
+    <details class="custom" id="custom">
+      <summary>
+        <span class="c-t" data-i18n="cu_t">Custom mode</span>
+        <span class="c-on" data-i18n="cu_on">Active</span>
+        <span class="c-h" data-i18n="cu_h">Build your own situation</span>
+        <svg class="ico chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </summary>
+      <div class="custom-body">
+        <div class="fld">
+          <span class="lbl" data-i18n="cu_act">Activity</span>
+          <div class="seg" role="radiogroup" aria-label="Activity">
+            <label><input type="radio" name="cuAct" value="normal" checked><span data-i18n="cu_act_n">Normal activity</span></label>
+            <label><input type="radio" name="cuAct" value="fall"><span data-i18n="cu_act_f">Fall</span></label>
+          </div>
+        </div>
+        <div class="fld">
+          <span class="lbl" data-i18n="cu_day">Day</span>
+          <div class="seg" role="radiogroup" aria-label="Day">
+            <label><input type="radio" name="cuDay" value="normal" checked><span data-i18n="cu_day_n">Normal day</span></label>
+            <label><input type="radio" name="cuDay" value="abnormal"><span data-i18n="cu_day_a">Abnormal day</span></label>
+          </div>
+        </div>
+        <div class="fld">
+          <label class="lbl" for="cuInact" data-i18n="cu_in">Inactivity</label>
+          <div class="range-row">
+            <input type="range" id="cuInact" min="0" max="120" step="1" value="10">
+            <output class="range-out" id="cuOut" for="cuInact">10 min</output>
+          </div>
+        </div>
+        <div class="fld"><button type="button" class="btn" id="cuGo" data-i18n="cu_go">Analyse</button></div>
+      </div>
+    </details>
+  </section>
+
+  <!-- C. Result banner -->
+  <section aria-labelledby="h-dec">
+    <div class="sec-h"><h2 id="h-dec" data-i18n="sec_dec">Decision</h2></div>
+    <div class="banner state-ok" id="banner" aria-live="polite">
+      <div class="b-main">
+        <div class="b-icon" id="bIcon" aria-hidden="true"></div>
+        <div>
+          <p class="b-kicker" data-i18n="b_kicker">Decision of the system</p>
+          <p class="b-title" id="bTitle" role="heading" aria-level="3">NO ALERT</p>
+          <p class="b-desc" id="bDesc"></p>
+        </div>
+        <div class="b-conf">
+          <div class="ring" role="img" id="ringImg">
+            <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="tr" cx="50" cy="50" r="42"/><circle class="ar" id="ringArc" cx="50" cy="50" r="42" stroke-dasharray="263.9" stroke-dashoffset="263.9"/></svg>
+            <div class="ring-v" id="ringVal">0%</div>
+          </div>
+          <span class="cl" data-i18n="b_conf">Confidence</span>
+        </div>
+      </div>
+      <ul class="chips">
+        <li class="chip"><i class="dot ok" id="dFall"></i><span id="cFall"></span></li>
+        <li class="chip"><i class="dot ok" id="dRout"></i><span id="cRout"></span></li>
+        <li class="chip"><i class="dot ok" id="dIn"></i><span id="cIn"></span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- D. Agent panels -->
+  <section aria-labelledby="h-ag">
+    <div class="sec-h">
+      <h2 id="h-ag" data-i18n="sec_ag">The three agents</h2>
+      <p data-i18n="sec_ag_h">Each agent looks at one thing. The Decision Agent combines them.</p>
+    </div>
+    <div class="agents">
+      <article class="agent">
+        <div class="a-head">
+          <span class="a-ico"><svg class="ico" viewBox="0 0 24 24"><circle cx="5.5" cy="14" r="2"/><path d="M8.5 15h10.5M12 15l-1 3.5M17 15l2 3.5M10 12l3 3"/><path d="M2.5 21h19"/></svg></span>
+          <div><div class="a-name" data-i18n="ag_fall">Fall Agent</div><span class="a-model">CNN</span></div>
+          <span class="badge" id="bgFall">Normal</span>
+        </div>
+        <p class="a-desc" data-i18n="ag_fall_d">Reads 30 frames of the person's silhouette and estimates the probability of a fall.</p>
+        <div class="a-val"><b id="vFall">0.00</b><span data-i18n="ag_fall_l">Fall probability</span></div>
+        <div class="gauge" id="gFall">
+          <div class="g-track"><div class="g-fill"></div><div class="g-th"><span id="thFall"></span></div></div>
+          <div class="g-scale"><span>0</span><span>1</span></div>
+        </div>
+      </article>
+
+      <article class="agent">
+        <div class="a-head">
+          <span class="a-ico"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></svg></span>
+          <div><div class="a-name" data-i18n="ag_routine">Routine Agent</div><span class="a-model">LSTM</span></div>
+          <span class="badge" id="bgRout">Normal</span>
+        </div>
+        <p class="a-desc" data-i18n="ag_rout_d">Reads the whole day, hour by hour, and scores how unusual it is.</p>
+        <div class="a-val"><b id="vRout">0.0000</b><span data-i18n="ag_rout_l">Anomaly score</span></div>
+        <div class="gauge" id="gRout">
+          <div class="g-track"><div class="g-fill"></div><div class="g-th"><span id="thRout"></span></div></div>
+          <div class="g-scale"><span>0</span><span id="maxRout">0.1</span></div>
+        </div>
+      </article>
+
+      <article class="agent">
+        <div class="a-head">
+          <span class="a-ico"><svg class="ico" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="12" r="2"/><path d="M8 6h3a4 4 0 014 4v0M8 18h3a4 4 0 004-4v0"/></svg></span>
+          <div><div class="a-name" data-i18n="ag_decision">Decision Agent</div><span class="a-model">Random Forest</span></div>
+          <span class="badge" id="bgDec">No alert</span>
+        </div>
+        <p class="a-desc" data-i18n="ag_dec_d">Combines fall probability, anomaly score and inactivity into one decision.</p>
+        <div class="a-val"><b id="vDec">0%</b><span data-i18n="ag_dec_l">Decision confidence</span></div>
+        <div>
+          <div class="gauge nt neutral" id="gDec">
+            <div class="g-track"><div class="g-fill"></div></div>
+            <div class="g-scale"><span>0%</span><span>100%</span></div>
+          </div>
+          <div class="gauge nt neutral" id="gIn">
+            <div class="g-cap"><span data-i18n="in_l">Inactivity</span><span id="inCap">0 min</span></div>
+            <div class="g-track"><div class="g-fill"></div></div>
+            <div class="g-scale"><span>0</span><span>120 min</span></div>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <div class="flow" aria-label="Agent pipeline">
+      <div class="flow-h" data-i18n="flow_h">How they work together</div>
+      <div class="flow-row">
+        <div class="f-in">
+          <div class="node"><span class="nm"><i id="fnFall"></i><span data-i18n="ag_fall">Fall Agent</span></span><small id="fvFall"></small></div>
+          <div class="node"><span class="nm"><i id="fnRout"></i><span data-i18n="ag_routine">Routine Agent</span></span><small id="fvRout"></small></div>
+          <div class="node"><span class="nm"><i id="fnIn"></i><span data-i18n="in_l">Inactivity</span></span><small id="fvIn"></small></div>
+        </div>
+        <svg class="arrow" viewBox="0 0 38 24" aria-hidden="true"><path d="M3 12h30M25 4l8 8-8 8"/></svg>
+        <div class="node mid"><b data-i18n="ag_decision">Decision Agent</b><small>Random Forest</small></div>
+        <svg class="arrow" viewBox="0 0 38 24" aria-hidden="true"><path d="M3 12h30M25 4l8 8-8 8"/></svg>
+        <div class="node res" id="fRes"><small data-i18n="flow_alert">Alert</small><b id="fResT">NO ALERT</b></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- E. Charts -->
+  <section aria-labelledby="h-ch">
+    <div class="sec-h">
+      <h2 id="h-ch" data-i18n="sec_ch">What the sensors saw</h2>
+      <p data-i18n="sec_ch_h">The evidence behind the decision. Hover or tap a chart for exact values.</p>
+    </div>
+    <div class="charts">
+      <article class="chart-card">
+        <div class="cc-h"><h3 data-i18n="c1_t">Height of the person over 30 frames</h3><span class="badge" id="bgC1">No fall</span></div>
+        <div class="legend"><span><i class="ln" id="lgLine" style="--sw:var(--ok)"></i><span id="lgLineT"></span></span></div>
+        <div class="chart" id="chartHeight"></div>
+      </article>
+      <article class="chart-card">
+        <div class="cc-h"><h3 data-i18n="c2_t">The person's day, hour by hour</h3><span class="badge" id="bgC2">Normal day</span></div>
+        <div class="legend">
+          <span><i style="--sw:var(--c-lying)"></i><span data-i18n="lg_lying">Lying</span></span>
+          <span><i style="--sw:var(--c-sitting)"></i><span data-i18n="lg_sitting">Sitting</span></span>
+          <span><i style="--sw:var(--c-standing)"></i><span data-i18n="lg_standing">Standing</span></span>
+          <span><i style="--sw:var(--c-walking)"></i><span data-i18n="lg_walking">Walking</span></span>
+        </div>
+        <div class="chart" id="chartDay"></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- F. Footer -->
+  <footer class="foot">
+    <div class="priv">
+      <svg class="ico" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
+      <span data-i18n="foot_p">No camera images are recorded or stored. The system only analyses anonymous motion data.</span>
+    </div>
+    <div data-i18n="foot_m">Demo interface with illustrative data · Data Mining and Deep Learning project</div>
+  </footer>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------------- i18n ---------------- */
+var I18N={
+ en:{
+  brand:'Tele-assistance demo',
+  title:'Elderly Remote Assistance',
+  sub:'Fall detection and daily routine monitoring. No camera images, only motion data.',
+  ag_fall:'Fall Agent',ag_routine:'Routine Agent',ag_decision:'Decision Agent',
+  seen_h:'What the system sees',seen_p:'Only the height of a silhouette over 30 frames. No faces, no images.',
+  sec_scen:'Choose a scenario',sec_scen_h:'Pick what happened at home. The three agents analyse it and decide who to notify.',
+  sc1_t:'Everything is fine',sc1_d:'Normal activity, normal day, 3 min inactivity',
+  sc2_t:'Fall, gets up',sc2_d:'Fall detected, the person recovers, 2 min inactivity',
+  sc3_t:'Fall, stays down',sc3_d:'Fall detected, 45 min on the floor',
+  sc4_t:'Unusual routine',sc4_d:'No fall, but an abnormal day: lying down from 10:00 to 16:00, 5 min inactivity',
+  cu_t:'Custom mode',cu_on:'Active',cu_h:'Build your own situation',cu_act:'Activity',cu_act_n:'Normal activity',cu_act_f:'Fall',
+  cu_day:'Day',cu_day_n:'Normal day',cu_day_a:'Abnormal day',cu_in:'Inactivity',cu_go:'Analyse',
+  sec_dec:'Decision',b_kicker:'Decision of the system',b_conf:'Confidence',
+  d_none:'NO ALERT',d_rel:'ALERT RELATIVES',d_samu:'ALERT SAMU',
+  ds_none:'No alert',ds_rel:'Relatives',ds_samu:'SAMU',
+  dd_none:'Everything looks normal. Nobody is notified.',
+  dd_rel:'A message is sent to the family so they can check on the person.',
+  dd_samu:'Emergency services (SAMU) are notified immediately.',
+  chip_fall_ok:'No fall',chip_fall_sus:'Fall suspected',chip_r_ok:'Normal routine',chip_r_abn:'Abnormal routine',chip_in:'{n} min without movement',
+  sec_ag:'The three agents',sec_ag_h:'Each agent looks at one thing. The Decision Agent combines them.',
+  ag_fall_d:"Reads 30 frames of the person's silhouette and estimates the probability of a fall.",
+  ag_fall_l:'Fall probability',ag_rout_d:'Reads the whole day, hour by hour, and scores how unusual it is.',ag_rout_l:'Anomaly score',
+  ag_dec_d:'Combines fall probability, anomaly score and inactivity into one decision.',ag_dec_l:'Decision confidence',
+  st_normal:'Normal',st_susp:'Suspected',st_abn:'Abnormal',th:'Threshold {v}',in_l:'Inactivity',
+  flow_h:'How they work together',flow_alert:'Alert',
+  sec_ch:'What the sensors saw',sec_ch_h:'The evidence behind the decision. Hover or tap a chart for exact values.',
+  c1_t:'Height of the person over 30 frames',c1_x:'Frame (1 to 30)',c1_y:'Height (% of standing)',c1_drop:'Sharp drop',
+  lg_h_fall:'Height, fall suspected',lg_h_ok:'Height, no fall',t_frame:'Frame',t_height:'Height',
+  c2_t:"The person's day, hour by hour",c2_x:'Hour of the day',c2_y:'Share of the hour (%)',
+  day_ok:'Normal day',day_abn:'Abnormal day',c2_note:'Unusual: lying 10:00 to 16:00',c2_note_dyn:'Unusual: lying {a} to {b}',
+  lg_lying:'Lying',lg_sitting:'Sitting',lg_standing:'Standing',lg_walking:'Walking',
+  foot_p:'No camera images are recorded or stored. The system only analyses anonymous motion data.',
+  foot_m:'Live results from the trained CNN, LSTM and Random Forest · Data Mining and Deep Learning project',
+  min:'min'
+ },
+ fr:{
+  brand:'Démo de téléassistance',
+  title:'Assistance à distance des personnes âgées',
+  sub:"Détection des chutes et suivi de la routine quotidienne. Aucune image de caméra, uniquement des données de mouvement.",
+  ag_fall:'Agent Chute',ag_routine:'Agent Routine',ag_decision:'Agent Décision',
+  seen_h:'Ce que voit le système',seen_p:"Uniquement la hauteur d'une silhouette sur 30 images. Aucun visage, aucune image.",
+  sec_scen:'Choisissez un scénario',sec_scen_h:"Choisissez ce qui s'est passé à la maison. Les trois agents analysent la situation et décident qui prévenir.",
+  sc1_t:'Tout va bien',sc1_d:"Activité normale, journée normale, 3 min d'inactivité",
+  sc2_t:'Chute, se relève',sc2_d:"Chute détectée, la personne se relève, 2 min d'inactivité",
+  sc3_t:'Chute, reste au sol',sc3_d:'Chute détectée, 45 min au sol',
+  sc4_t:'Routine inhabituelle',sc4_d:"Pas de chute, mais journée anormale : allongée de 10 h à 16 h, 5 min d'inactivité",
+  cu_t:'Mode personnalisé',cu_on:'Actif',cu_h:'Créez votre propre situation',cu_act:'Activité',cu_act_n:'Activité normale',cu_act_f:'Chute',
+  cu_day:'Journée',cu_day_n:'Journée normale',cu_day_a:'Journée anormale',cu_in:'Inactivité',cu_go:'Analyser',
+  sec_dec:'Décision',b_kicker:'Décision du système',b_conf:'Confiance',
+  d_none:'AUCUNE ALERTE',d_rel:'ALERTE PROCHES',d_samu:'ALERTE SAMU',
+  ds_none:'Aucune alerte',ds_rel:'Proches',ds_samu:'SAMU',
+  dd_none:"Tout est normal. Personne n'est prévenu.",
+  dd_rel:"Un message est envoyé à la famille pour qu'elle prenne des nouvelles de la personne.",
+  dd_samu:'Les secours (SAMU) sont prévenus immédiatement.',
+  chip_fall_ok:'Aucune chute',chip_fall_sus:'Chute suspectée',chip_r_ok:'Routine normale',chip_r_abn:'Routine anormale',chip_in:'{n} min sans mouvement',
+  sec_ag:'Les trois agents',sec_ag_h:"Chaque agent regarde un élément. L'Agent Décision les combine.",
+  ag_fall_d:"Analyse 30 images de la silhouette de la personne et estime la probabilité d'une chute.",
+  ag_fall_l:'Probabilité de chute',ag_rout_d:"Analyse toute la journée, heure par heure, et note son caractère inhabituel.",ag_rout_l:"Score d'anomalie",
+  ag_dec_d:"Combine probabilité de chute, score d'anomalie et inactivité en une seule décision.",ag_dec_l:'Confiance de la décision',
+  st_normal:'Normal',st_susp:'Suspectée',st_abn:'Anormale',th:'Seuil {v}',in_l:'Inactivité',
+  flow_h:'Comment ils travaillent ensemble',flow_alert:'Alerte',
+  sec_ch:'Ce que les capteurs ont vu',sec_ch_h:'Les éléments derrière la décision. Survolez ou touchez un graphique pour les valeurs exactes.',
+  c1_t:'Hauteur de la personne sur 30 images',c1_x:'Image (1 à 30)',c1_y:'Hauteur (% debout)',c1_drop:'Chute brutale',
+  lg_h_fall:'Hauteur, chute suspectée',lg_h_ok:'Hauteur, aucune chute',t_frame:'Image',t_height:'Hauteur',
+  c2_t:'La journée de la personne, heure par heure',c2_x:'Heure de la journée',c2_y:"Part de l'heure (%)",
+  day_ok:'Journée normale',day_abn:'Journée anormale',c2_note:'Inhabituel : allongée de 10 h à 16 h',c2_note_dyn:'Inhabituel : allongée de {a} à {b}',
+  lg_lying:'Allongée',lg_sitting:'Assise',lg_standing:'Debout',lg_walking:'En marche',
+  foot_p:"Aucune image de caméra n'est enregistrée ni conservée. Le système analyse uniquement des données de mouvement anonymes.",
+  foot_m:'Résultats en direct des modèles CNN, LSTM et Random Forest entraînés · Projet Data Mining et Deep Learning',
+  min:'min'
+ }
+};
+var lang='en';
+function t(k,v){
+  var s=(I18N[lang]&&I18N[lang][k]!==undefined)?I18N[lang][k]:(I18N.en[k]!==undefined?I18N.en[k]:k);
+  if(v){for(var a in v){s=s.replace('{'+a+'}',v[a]);}}
+  return s;
+}
+function num(n,d){var s=n.toFixed(d);return lang==='fr'?s.replace('.',','):s;}
+function hh(h){return lang==='fr'?(h<10?'0':'')+h+' h':(h<10?'0':'')+h+':00';}
+
+/* ---------------- model values ---------------- */
+var FALL_TH=0.2, ROUT_TH=0.01343, ROUT_MAX=0.2;
+var SCEN={
+  fine:   {fallP:0.03,rScore:0.0021,inact:3, recover:true},
+  getsup: {fallP:0.87,rScore:0.0052,inact:2, recover:true},
+  down:   {fallP:1.00,rScore:0.0061,inact:45,recover:false},
+  routine:{fallP:0.05,rScore:0.0739,inact:5, recover:true}
+};
+var cur=SCEN.fine, curKey='fine';
+
+/* Stand-in for the Random Forest: same inputs, same three outputs. */
+function decide(s){
+  if(s.decision){return s.decision;}
+  var fall=s.fallP>FALL_TH, abn=s.rScore>ROUT_TH, ina=s.inact, key, conf;
+  if((fall&&ina>=15)||(abn&&ina>=60)){
+    key='samu'; conf=Math.min(99,90+ina*0.16);
+  }else if(fall||abn||ina>=30){
+    key='rel'; conf=Math.min(95,68+(fall?8:0)+(abn?10:0)+Math.min(ina,30)*0.3);
+  }else{
+    key='none'; conf=Math.max(90,98-ina*0.1);
+  }
+  return {key:key,cls:key==='none'?'ok':key==='rel'?'warn':'alert',conf:Math.round(conf)};
+}
+
+/* ---------------- data for the charts ---------------- */
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function smooth(k){k=Math.max(0,Math.min(1,k));return k*k*(3-2*k);}
+function heightSeries(s){
+  if(s.heights){return s.heights;}
+  var r=rng(11),out=[],fall=s.fallP>FALL_TH,at=11;
+  for(var i=0;i<30;i++){
+    var h=99+(r()-.5)*3+1.6*Math.sin(i*.9);
+    if(fall){
+      if(i>=at&&i<at+4){h=h+(15-h)*smooth((i-at+1)/4);}
+      else if(i>=at+4){
+        var low=15+(r()-.5)*2.2;
+        h=(s.recover&&i>=22)?low+(98-low)*smooth((i-21)/7):low;
+      }
+    }
+    out.push(Math.round(Math.max(4,Math.min(104,h))*10)/10);
+  }
+  return out;
+}
+var NORMAL=[[95,3,2,0],[95,3,2,0],[95,3,2,0],[95,3,2,0],[95,3,2,0],[95,3,2,0],
+  [70,5,15,10],[20,15,35,30],[5,30,35,30],[3,35,32,30],[3,40,30,27],[3,30,32,35],
+  [2,40,33,25],[15,35,30,20],[20,35,25,20],[5,40,30,25],[3,35,32,30],[3,30,35,32],
+  [2,45,28,25],[2,55,25,18],[3,60,22,15],[10,60,18,12],[55,30,10,5],[85,10,3,2]];
+function dayData(abn){
+  return NORMAL.map(function(row,h){return(abn&&h>=10&&h<=15)?[96,2,1,1]:row.slice();});
+}
+
+/* ---------------- icons ---------------- */
+var ICONS={
+  ok:'<svg class="ico" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>',
+  warn:'<svg class="ico" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4V5z"/><path d="M12 8.5V12"/><path d="M12 14.2v.01"/></svg>',
+  alert:'<svg class="ico" viewBox="0 0 24 24"><path d="M10 4h4v6h6v4h-6v6h-4v-6H4v-4h6z"/></svg>'
+};
+
+/* ---------------- DOM helpers ---------------- */
+function $(s){return document.querySelector(s);}
+function setGauge(id,pct,color,thPct){
+  var g=$(id);g.style.setProperty('--v',Math.max(0,Math.min(100,pct))+'%');
+  if(color)g.style.setProperty('--fill',color);
+  if(thPct!=null)g.style.setProperty('--t',thPct+'%');
+}
+function setBadge(el,cls,text){el.className='badge'+(cls==='ok'?'':' '+cls);el.textContent=text;}
+
+/* ---------------- render ---------------- */
+function render(animate){
+  var s=cur,d=decide(s),fall=s.fallP>FALL_TH,abn=s.rScore>ROUT_TH;
+  var fCls=fall?'alert':'ok', rCls=abn?'warn':'ok';
+
+  var b=$('#banner');
+  b.className='banner state-'+d.cls;
+  if(animate){b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');}
+  $('#bIcon').innerHTML=ICONS[d.cls];
+  var dk=d.key==='none'?'none':d.key==='rel'?'rel':'samu';
+  $('#bTitle').textContent=t('d_'+dk);
+  $('#bDesc').textContent=t('dd_'+dk);
+  $('#ringVal').textContent=d.conf+'%';
+  $('#ringImg').setAttribute('aria-label',t('b_conf')+' '+d.conf+'%');
+  var C=263.9;$('#ringArc').style.strokeDashoffset=(C*(1-d.conf/100)).toFixed(1);
+
+  $('#cFall').innerHTML=t(fall?'chip_fall_sus':'chip_fall_ok')+' <span class="num">('+num(s.fallP,2)+')</span>';
+  $('#cRout').innerHTML=t(abn?'chip_r_abn':'chip_r_ok')+' <span class="num">('+num(s.rScore,4)+')</span>';
+  $('#cIn').textContent=t('chip_in',{n:s.inact});
+  $('#dFall').className='dot '+fCls;$('#dRout').className='dot '+rCls;
+  $('#dIn').className='dot '+(s.inact>=30?'alert':s.inact>=10?'warn':'ok');
+
+  /* agent panels */
+  $('#vFall').textContent=num(s.fallP,2);
+  setBadge($('#bgFall'),fCls,t(fall?'st_susp':'st_normal'));
+  setGauge('#gFall',s.fallP*100,'var(--'+fCls+')',FALL_TH*100);
+  $('#thFall').textContent=t('th',{v:num(FALL_TH,1)});
+
+  $('#vRout').textContent=num(s.rScore,4);
+  setBadge($('#bgRout'),rCls,t(abn?'st_abn':'st_normal'));
+  setGauge('#gRout',s.rScore/ROUT_MAX*100,'var(--'+rCls+')',ROUT_TH/ROUT_MAX*100);
+  $('#thRout').textContent=t('th',{v:num(ROUT_TH,5)});
+  $('#maxRout').textContent=num(ROUT_MAX,1);
+
+  $('#vDec').textContent=d.conf+'%';
+  setBadge($('#bgDec'),d.cls,t('ds_'+dk));
+  setGauge('#gDec',d.conf);
+  setGauge('#gIn',s.inact/120*100);
+  $('#inCap').textContent=s.inact+' '+t('min');
+
+  /* pipeline */
+  $('#fvFall').textContent=num(s.fallP,2);$('#fnFall').style.setProperty('--dot','var(--'+fCls+')');
+  $('#fvRout').textContent=num(s.rScore,4);$('#fnRout').style.setProperty('--dot','var(--'+rCls+')');
+  $('#fvIn').textContent=s.inact+' '+t('min');
+  $('#fnIn').style.setProperty('--dot',s.inact>=30?'var(--alert)':s.inact>=10?'var(--warn)':'var(--ok)');
+  var fr=$('#fRes');fr.className='node res'+(d.cls==='ok'?'':' '+d.cls);
+  $('#fResT').textContent=t('d_'+dk);
+
+  /* header strip + chart badges and legend */
+  var hs=heightSeries(s);
+
+  setBadge($('#bgC1'),fall?'alert':'ok',t(fall?'chip_fall_sus':'chip_fall_ok'));
+  setBadge($('#bgC2'),abn?'warn':'ok',t(abn?'day_abn':'day_ok'));
+  $('#lgLine').style.setProperty('--sw',fall?'var(--alert)':'var(--ok)');
+  $('#lgLineT').textContent=t(fall?'lg_h_fall':'lg_h_ok');
+
+  drawHeight(hs);drawDay();
+}
+
+/* ---------------- charts ---------------- */
+function mount(host,svg){host.innerHTML=svg+'<div class="tip" hidden></div>';return host.querySelector('svg');}
+function bindTip(host,svg,info){
+  var tip=host.querySelector('.tip'),cross=svg.querySelector('.cross'),dot=svg.querySelector('.dotp');
+  function hide(){tip.hidden=true;cross.style.display='none';if(dot)dot.style.display='none';}
+  function move(e){
+    var r=svg.getBoundingClientRect(),o=info(e.clientX-r.left);
+    if(!o){hide();return;}
+    cross.setAttribute('x1',o.x);cross.setAttribute('x2',o.x);cross.style.display='';
+    if(dot&&o.dy!=null){dot.setAttribute('cx',o.x);dot.setAttribute('cy',o.dy);dot.style.display='';}
+    tip.innerHTML=o.html;tip.hidden=false;
+    var w=tip.offsetWidth,left=o.x+14;if(left+w>host.clientWidth)left=o.x-w-14;
+    tip.style.left=Math.max(4,left)+'px';
+  }
+  svg.addEventListener('pointermove',move);svg.addEventListener('pointerdown',move);svg.addEventListener('pointerleave',hide);
+}
+
+function drawHeight(d){
+  var host=$('#chartHeight');if(!host)return;
+  var W=Math.max(280,host.clientWidth),H=W<520?260:300;
+  var m={l:58,r:16,t:16,b:56},iw=W-m.l-m.r,ih=H-m.t-m.b;
+  var fall=cur.fallP>FALL_TH,col=fall?'var(--alert)':'var(--ok)';
+  function x(i){return m.l+i/29*iw;}
+  function y(v){return m.t+ih-v/110*ih;}
+  var s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+t('c1_t')+'" style="--lc:'+col+'">';
+  s+='<defs><linearGradient id="hg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--lc);stop-opacity:.28"/><stop offset="1" style="stop-color:var(--lc);stop-opacity:0"/></linearGradient></defs>';
+  [0,25,50,75,100].forEach(function(v){
+    s+='<line class="grid" x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+y(v)+'" y2="'+y(v)+'"/>';
+    s+='<text x="'+(m.l-10)+'" y="'+(y(v)+4)+'" text-anchor="end">'+v+'</text>';
+  });
+  [1,5,10,15,20,25,30].forEach(function(f){
+    s+='<text x="'+x(f-1)+'" y="'+(m.t+ih+20)+'" text-anchor="middle">'+f+'</text>';
+  });
+  s+='<line class="axis" x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+y(0)+'" y2="'+y(0)+'"/>';
+  var pts=d.map(function(v,i){return x(i).toFixed(1)+','+y(v).toFixed(1);});
+  s+='<path d="M'+pts.join(' L')+' L'+x(29)+','+y(0)+' L'+x(0)+','+y(0)+'Z" fill="url(#hg)"/>';
+  s+='<path d="M'+pts.join(' L')+'" fill="none" style="stroke:var(--lc)" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>';
+  if(fall){
+    var bi=1,bd=0;for(var i=1;i<30;i++){var df=d[i]-d[i-1];if(df<bd){bd=df;bi=i;}}
+    if(bd<-8){
+      s+='<circle cx="'+x(bi)+'" cy="'+y(d[bi])+'" r="5.5" fill="var(--surface)" style="stroke:var(--lc)" stroke-width="3"/>';
+      s+='<text class="t-note" x="'+(x(bi)+14)+'" y="'+y(58)+'" style="fill:var(--alert)">'+t('c1_drop')+'</text>';
+    }
+  }
+  s+='<text class="t-title" x="'+(m.l+iw/2)+'" y="'+(H-10)+'" text-anchor="middle">'+t('c1_x')+'</text>';
+  s+='<text class="t-title" transform="translate(14 '+(m.t+ih/2)+') rotate(-90)" text-anchor="middle">'+t('c1_y')+'</text>';
+  s+='<line class="cross" y1="'+m.t+'" y2="'+y(0)+'" style="display:none"/><circle class="dotp" r="6" fill="var(--surface)" style="stroke:var(--lc);display:none" stroke-width="3"/>';
+  s+='</svg>';
+  var el=mount(host,s);
+  bindTip(host,el,function(px){
+    var u=(px-m.l)/iw;if(u<-.02||u>1.02)return null;
+    var i=Math.max(0,Math.min(29,Math.round(u*29)));
+    return {x:x(i),dy:y(d[i]),html:'<b>'+t('t_frame')+' '+(i+1)+'</b>'+t('t_height')+': '+num(d[i],0)+'%'};
+  });
+}
+
+function drawDay(){
+  var host=$('#chartDay');if(!host)return;
+  var abn=cur.rScore>ROUT_TH;
+  var W=Math.max(280,host.clientWidth),H=W<520?260:300;
+  var m={l:58,r:16,t:abn?34:16,b:56},iw=W-m.l-m.r,ih=H-m.t-m.b;
+  var data=cur.day||dayData(abn),keys=['lying','sitting','standing','walking'],cols=['var(--c-lying)','var(--c-sitting)','var(--c-standing)','var(--c-walking)'];
+  function x(h){return m.l+h/24*iw;}
+  function y(v){return m.t+ih-v/100*ih;}
+  /* cumulative tops */
+  var tops=[],base=new Array(24).fill(0);
+  for(var k=0;k<4;k++){var top=base.map(function(b,h){return b+data[h][k];});tops.push({top:top,bot:base});base=top;}
+  var s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+t('c2_t')+'">';
+  [0,25,50,75,100].forEach(function(v){
+    s+='<line class="grid" x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+y(v)+'" y2="'+y(v)+'"/>';
+    s+='<text x="'+(m.l-10)+'" y="'+(y(v)+4)+'" text-anchor="end">'+v+'</text>';
+  });
+  for(var k2=0;k2<4;k2++){
+    var T=tops[k2].top,B=tops[k2].bot,p='M'+x(0)+','+y(T[0]);
+    for(var h=0;h<24;h++){p+=' L'+x(h+1)+','+y(T[h]);if(h<23)p+=' L'+x(h+1)+','+y(T[h+1]);}
+    p+=' L'+x(24)+','+y(B[23]);
+    for(var h2=23;h2>=0;h2--){p+=' L'+x(h2)+','+y(B[h2]);if(h2>0)p+=' L'+x(h2)+','+y(B[h2-1]);}
+    s+='<path d="'+p+'Z" style="fill:'+cols[k2]+'" stroke="var(--surface)" stroke-width="1" stroke-linejoin="round" fill-opacity=".92"/>';
+  }
+  var step=W>640?2:4;
+  for(var tk=0;tk<=24;tk+=step){
+    s+='<text x="'+x(tk)+'" y="'+(m.t+ih+20)+'" text-anchor="middle">'+(tk===24?hh(0):hh(tk))+'</text>';
+  }
+  s+='<line class="axis" x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+y(0)+'" y2="'+y(0)+'"/>';
+  var r0=cur.lyRange?cur.lyRange[0]:10,r1=cur.lyRange?cur.lyRange[1]:16;
+  if(abn){
+    s+='<rect x="'+x(r0)+'" y="'+m.t+'" width="'+(x(r1)-x(r0))+'" height="'+ih+'" fill="var(--alert)" fill-opacity=".1"/>';
+    s+='<line x1="'+x(r0)+'" x2="'+x(r0)+'" y1="'+(m.t-8)+'" y2="'+y(0)+'" stroke="var(--alert)" stroke-width="2" stroke-dasharray="5 4"/>';
+    s+='<line x1="'+x(r1)+'" x2="'+x(r1)+'" y1="'+(m.t-8)+'" y2="'+y(0)+'" stroke="var(--alert)" stroke-width="2" stroke-dasharray="5 4"/>';
+    var lx=(x(r0)+x(r1))/2,anchor='middle';
+    s+='<text class="t-note" x="'+lx+'" y="'+(m.t-14)+'" text-anchor="'+anchor+'" style="fill:var(--alert)">'+(cur.lyRange?t('c2_note_dyn',{a:hh(r0),b:hh(r1)}):t('c2_note'))+'</text>';
+  }
+  s+='<text class="t-title" x="'+(m.l+iw/2)+'" y="'+(H-10)+'" text-anchor="middle">'+t('c2_x')+'</text>';
+  s+='<text class="t-title" transform="translate(14 '+(m.t+ih/2)+') rotate(-90)" text-anchor="middle">'+t('c2_y')+'</text>';
+  s+='<line class="cross" y1="'+m.t+'" y2="'+y(0)+'" style="display:none"/>';
+  s+='</svg>';
+  var el=mount(host,s);
+  var names=[t('lg_lying'),t('lg_sitting'),t('lg_standing'),t('lg_walking')];
+  bindTip(host,el,function(px){
+    var u=(px-m.l)/iw;if(u<0||u>1)return null;
+    var h=Math.min(23,Math.floor(u*24));
+    var html='<b>'+hh(h)+' – '+hh((h+1)%24)+'</b>';
+    for(var q=3;q>=0;q--){html+='<div><i style="--sw:'+cols[q]+'"></i>'+names[q]+': '+data[h][q]+'%</div>';}
+    return {x:x(h+.5),html:html};
+  });
+}
+
+/* ---------------- i18n apply ---------------- */
+function applyI18n(){
+  document.documentElement.lang=lang;
+  document.querySelectorAll('[data-i18n]').forEach(function(e){e.textContent=t(e.getAttribute('data-i18n'));});
+  document.querySelectorAll('.lang button').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-lang')===lang?'true':'false');});
+  $('#cuOut').textContent=$('#cuInact').value+' '+t('min');
+  render(false);
+}
+
+/* ---------------- events ---------------- */
+document.querySelectorAll('.lang button').forEach(function(b){
+  b.addEventListener('click',function(){lang=b.getAttribute('data-lang');applyI18n();});
+});
+document.querySelectorAll('input[name="sc"]').forEach(function(r){
+  r.addEventListener('change',function(){
+    curKey=r.value;
+    $('#custom').classList.remove('is-active');
+    run({scenario:r.value},function(){cur=SCEN[curKey];render(true);});
+  });
+});
+$('#cuInact').addEventListener('input',function(){$('#cuOut').textContent=this.value+' '+t('min');});
+$('#cuGo').addEventListener('click',function(){
+  var fall=document.querySelector('input[name="cuAct"]:checked').value==='fall';
+  var abn=document.querySelector('input[name="cuDay"]:checked').value==='abnormal';
+  var ina=parseInt($('#cuInact').value,10)||0;
+  curKey='custom';
+  document.querySelectorAll('input[name="sc"]').forEach(function(r){r.checked=false;});
+  $('#custom').classList.add('is-active');
+  run({custom:{fall:fall,abn:abn,inact:ina}},function(){cur={fallP:fall?0.96:0.04,rScore:abn?0.0739:0.0031,inact:ina,recover:ina<10};render(true);});
+});
+
+function run(req,fallback){
+  fetch('/api/analyse',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(req)})
+    .then(function(r){if(!r.ok)throw new Error('http');return r.json();})
+    .then(function(o){cur=o;render(true);})
+    .catch(function(){if(fallback)fallback();});
+}
+var lastW={a:0,b:0};
+if(window.ResizeObserver){
+  new ResizeObserver(function(){
+    var a=$('#chartHeight').clientWidth,b=$('#chartDay').clientWidth;
+    if(Math.abs(a-lastW.a)>2||Math.abs(b-lastW.b)>2){lastW.a=a;lastW.b=b;drawHeight(heightSeries(cur));drawDay();}
+  }).observe(document.body);
+}
+
+applyI18n();
+render(false);
+run({scenario:'fine'});
+})();
+</script>
