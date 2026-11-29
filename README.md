@@ -55,4 +55,4 @@ windows, because no public dataset of real home routines exists.
 
 ## Authors
 
-Person A and Person B (replace with your names).
+HADJRES Malak and SABOUNDJI Manel
